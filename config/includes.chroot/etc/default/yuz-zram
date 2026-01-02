@@ -1,0 +1,4 @@
+# yuz-zram defaults (KB)
+ZRAM_PERCENT=50
+# ZRAM_SIZE_KB=
+MAX_ZRAM_KB=2097152

@@ -1,0 +1,108 @@
+#!/bin/sh
+set -e
+
+# نصب فایل سرویس و defaults داخل chroot (این هوک اجرا می‌شود هنگام ساخت، اما هیچ modprobe/swapon اجرا نمی‌کند)
+DEST_ROOT="${LB_CHROOT:-/}"   # live-build محیط ممکنه LB_CHROOT ست کنه; fallback /
+
+echo "== yuz zram hook: installing files into ${DEST_ROOT} =="
+
+# defaults
+mkdir -p "${DEST_ROOT}/etc/default"
+cat > "${DEST_ROOT}/etc/default/yuz-zram" <<'EOF'
+# yuz-zram defaults
+# PERCENT or absolute KB (one of these may be used)
+# If ZRAM_PERCENT is set, we'll use that percent of RAM (default 50)
+ZRAM_PERCENT=50
+# Or set absolute kilobytes (uncomment to use)
+# ZRAM_SIZE_KB=
+# Max cap (KB) — keep conservative
+MAX_ZRAM_KB=$((2*1024*1024))
+EOF
+
+# script to run on first-boot or on demand
+mkdir -p "${DEST_ROOT}/usr/local/bin"
+cat > "${DEST_ROOT}/usr/local/bin/yuz-setup-zram" <<'EOF'
+#!/bin/sh
+set -e
+
+LOG=/var/log/yuz-zram-setup.log
+exec >>"$LOG" 2>&1
+
+. /etc/default/yuz-zram 2>/dev/null || true
+
+# Read total mem (KB)
+TOTAL_MEM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+if [ -z "$TOTAL_MEM_KB" ] || [ "$TOTAL_MEM_KB" -eq 0 ]; then
+  echo "Cannot read total memory, exiting"
+  exit 0
+fi
+
+# Determine size
+if [ -n "${ZRAM_SIZE_KB:-}" ]; then
+  ZRAM_SIZE_KB="$ZRAM_SIZE_KB"
+else
+  ZRAM_SIZE_KB=$(( TOTAL_MEM_KB * (ZRAM_PERCENT:-50) / 100 ))
+fi
+
+# enforce max
+if [ -n "${MAX_ZRAM_KB:-}" ] && [ "$ZRAM_SIZE_KB" -gt "$MAX_ZRAM_KB" ]; then
+  ZRAM_SIZE_KB="$MAX_ZRAM_KB"
+fi
+
+echo "Total RAM: ${TOTAL_MEM_KB} KB, will assign ZRAM: ${ZRAM_SIZE_KB} KB"
+
+# load module and configure
+if ! modprobe zram >/dev/null 2>&1; then
+  echo "modprobe zram failed; abort"
+  exit 0
+fi
+
+# create device if not present (modern kernels create /dev/zram0 on modprobe)
+# fallback: if /sys/class/zram-control exists, use hot_add
+if [ ! -e /sys/block/zram0 ]; then
+  if [ -w /sys/class/zram-control/hot_add ] 2>/dev/null; then
+    echo 1 > /sys/class/zram-control/hot_add || true
+  fi
+fi
+
+# write size
+echo "$ZRAM_SIZE_KB" > /sys/block/zram0/disksize 2>/dev/null || {
+  echo "Failed to write disksize, aborting"
+  exit 0
+}
+
+# format swap and enable
+/sbin/mkswap /dev/zram0 || true
+/sbin/swapon -p 5 /dev/zram0 || true
+
+# conservative swappiness
+sysctl -w vm.swappiness=10 || true
+
+echo "yuz-zram setup complete"
+EOF
+chmod 0755 "${DEST_ROOT}/usr/local/bin/yuz-setup-zram"
+
+# systemd unit (run once at boot)
+mkdir -p "${DEST_ROOT}/etc/systemd/system"
+cat > "${DEST_ROOT}/etc/systemd/system/yuz-zram.service" <<'EOF'
+[Unit]
+Description=Yuz zram setup (run at early boot)
+DefaultDependencies=no
+Before=local-fs.target
+After=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/yuz-setup-zram
+Nice=19
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Enable unit in image so it runs at first boot (this creates the symlink inside chroot)
+chroot "${DEST_ROOT}" /usr/bin/env systemctl enable yuz-zram.service >/dev/null 2>&1 || true
+
+echo "== yuz zram hook: files installed =="
+exit 0

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Yuz Startup Sound
+Comment=Play a short startup sound (Yuz-OS)
+Exec=/usr/local/bin/yuz-play-sound.sh
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=Cinnamon;GNOME;X-Cinnamon;XFCE;MATE;
+NoDisplay=false

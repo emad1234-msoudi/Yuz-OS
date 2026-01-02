@@ -1,0 +1,16 @@
+[Unit]
+Description=Yuz OS ZRAM setup (oneshot)
+DefaultDependencies=no
+After=systemd-modules-load.service
+Wants=systemd-modules-load.service
+Before=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/yuz-setup-zram
+Nice=19
+TimeoutStartSec=30
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

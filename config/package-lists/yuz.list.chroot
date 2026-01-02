@@ -1,0 +1,123 @@
+# ================ A: Base / Boot / Live ================
+locales
+sudo
+ca-certificates
+apt-transport-https
+lsb-release
+debconf-utils
+systemd
+os-prober
+live-boot
+live-config
+linux-image-amd64
+initramfs-tools
+grub-pc-bin
+firmware-misc-nonfree
+network-manager
+network-manager-gnome
+vnstat
+
+# ================ B: Desktop ================
+cinnamon
+cinnamon-core
+cinnamon-common
+gdm3
+
+# ================ C: System Utilities ================
+gnome-terminal
+gnome-system-monitor
+gnome-calculator
+gnome-text-editor
+file-roller
+unzip
+zip
+p7zip-full
+wget
+curl
+nano
+
+# ================ D: Disks & Installer ================
+gnome-disk-utility
+baobab
+calamares
+calamares-settings-debian
+
+# ================ E: Dev / Education ================
+python3
+python3-pip
+python3-venv
+python3-gi
+python3-psutil
+pipx
+idle-python3.13
+git
+build-essential
+arduino
+fritzing
+
+# ================ F: Apps / Multimedia ================
+firefox-esr
+thunderbird
+stellarium
+avogadro
+krita
+foliate
+brasero
+
+# ================ G: Security / Parental ================
+e2guardian
+clamav
+clamtk
+gufw
+
+# ================ H: Theming / Fonts ================
+papirus-icon-theme
+fonts-dejavu-core
+fonts-noto-core
+fonts-freefont-ttf
+fonts-roboto
+fonts-farsiweb
+fonts-noto-color-emoji
+arc-theme
+grub-splashimages
+bibata-cursor-theme
+fastfetch
+htop
+btop
+
+# ================ I: Flatpak support ================
+flatpak
+gnome-software
+gnome-software-plugin-flatpak
+
+# ================ J: Multimedia plugins ================
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+libcanberra-gtk3-module
+pulseaudio-utils
+gstreamer1.0-tools
+
+# ================ K: School / Educational ================
+gcompris-qt
+tuxmath
+ktouch
+kbruch
+kwordquiz
+openboard
+gnome-chess
+gnome-snapshot
+amberol
+clapper
+loupe
+
+# ================ L: System Extras ================
+aptitude
+grub-efi
+
+# ================ M: Live / Localization ================
+live-task-standard
+task-persian-desktop
+live-task-localisation-desktop
+live-task-base
+live-task-localisation

@@ -1,0 +1,15 @@
+[Unit]
+Description=Yuz startup sound (oneshot fallback)
+After=graphical.target sound.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/yuz-play-sound.sh
+Nice=19
+TimeoutStartSec=20
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=graphical.target
+
